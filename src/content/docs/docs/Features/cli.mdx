@@ -23,6 +23,16 @@ brew tap testlens-app/cli https://github.com/testlens-app/cli
 brew install testlens-app/cli/testlens
 ```
 
+### mise
+
+Users of [mise](https://mise.jdx.dev) can install the CLI from the GitHub releases via its `ubi` backend:
+
+```sh
+mise use -g 'ubi:testlens-app/cli[exe=testlens]'
+```
+
+Run the same command without `-g` inside a project to pin the CLI in that project's `mise.toml`.
+
 ### Manual download
 
 Download the archive for your operating system and architecture from the [latest release](https://github.com/testlens-app/cli/releases/latest):
