@@ -520,13 +520,31 @@ Below, tests are grouped by job and task or project.
 Each execution line shows the attempt number, outcome, timing, and a link to the job log, followed by a diff of expected versus actual output and the failure's stack trace.
 Repeated executions of the same test are listed as numbered attempts, so a test that failed twice and then passed reads directly as flaky.
 
-## Fixing failures with an AI agent
+## Agent Skill
 
-Since CLI mode prints everything an agent needs to stdout, you can hand a failing pull request straight to your coding agent:
+The CLI repository ships an [agent skill](https://agentskills.io) that teaches coding agents how to use the CLI on their own.
+It covers onboarding a repository into TestLens, fixing the failing tests of a pull request, ranking and fixing flaky tests, and looking up a test's execution history.
+The [skill file](https://github.com/testlens-app/cli/blob/main/skills/testlens/SKILL.md) shows everything the agent learns, including the options to always pass and the output format of every command.
+
+To install the skill, copy it into your agent's skills location, for example `~/.claude/skills/testlens/` for Claude Code or `~/.config/opencode/skills/testlens/` for OpenCode:
+
+```sh
+git clone https://github.com/testlens-app/cli
+cp -r cli/skills/testlens ~/.claude/skills/testlens
+```
+
+With GitHub CLI 2.90 or later, `gh skill install` does this for a range of agents, among them Claude Code, Codex, Cursor, Gemini CLI, and OpenCode:
+
+```sh
+gh skill install testlens-app/cli testlens --agent claude-code --scope user
+```
+
+With the skill installed, you can hand a [triage workflow](#triaging-flaky-tests) to your coding agent.
+Since CLI mode prints everything an agent needs to stdout, a one-line prompt is enough:
 
 ```
-Run `testlens pr 42` and fix the failing tests it reports.
-Commit and push the fix to the PR branch.
+Rank the flakiest tests of this repository, diagnose the most likely cause of
+the worst one, and fix it.
 ```
 
 ## Appendix
