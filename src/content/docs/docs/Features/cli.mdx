@@ -135,6 +135,8 @@ Usage: testlens [-hV] [COMMAND]
 Commands:
   pr          Show the tests of a pull request
   completion  Generate a completion script for bash, zsh, or fish
+  status      Show whether TestLens is installed on a repository and receiving
+                test data
 ```
 
 The `pr` command shows the test results of a pull request.
@@ -164,6 +166,56 @@ If you use the [GitHub CLI](https://cli.github.com/), you can create the token f
 
 ```
 export GITHUB_TOKEN=$(gh auth token)
+```
+
+## Checking the setup
+
+The `status` command tells you whether TestLens is installed on a repository and receiving test data.
+Run it after [setting up TestLens](/docs/introduction/prerequisites/) to verify that everything works:
+
+```
+Usage: testlens status [-hV] [--repo=<repo>] [--token=<token>]
+Show whether TestLens is installed on a repository and receiving test data
+  -h, --help            Show this help message and exit.
+      --repo=<repo>     Repository as owner/repo (defaults to the GitHub remote
+                          'origin' of the current directory)
+      --token=<token>   GitHub access token (defaults to $GITHUB_TOKEN or
+                          $GH_TOKEN)
+  -V, --version         Print version information and exit.
+```
+
+The first line of the output names the repository and its state.
+The lines after it explain the state and, if something is missing, the next step:
+
+```
+$ testlens status
+acme/widgets: awaiting data
+The TestLens app is installed, but no test data has arrived yet.
+Add the testlens-app/setup-testlens action to your test workflows:
+https://testlens.app/docs/introduction/prerequisites/
+```
+
+| State          | Meaning                                                     | Next step                                                                               |
+| -------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| not installed  | The TestLens GitHub app is not installed on the repository. | [Install the app](/docs/introduction/prerequisites/#installing-the-github-app).         |
+| suspended      | The installation of the app is suspended.                   | Unsuspend it in the GitHub settings of the account.                                     |
+| no active plan | The account that owns the repository has no active plan.    | Choose a plan on the [GitHub Marketplace](https://github.com/marketplace/testlens-app). |
+| awaiting data  | The app is installed, but no test data has arrived yet.     | [Set up GitHub Actions](/docs/introduction/prerequisites/#setting-up-github-actions).   |
+| active         | TestLens has received test data from the repository.        | None.                                                                                   |
+
+For an active repository, the output also shows since when TestLens has been receiving data and when the last test session started:
+
+```
+$ testlens status
+acme/widgets: active
+TestLens has been receiving test data since 2026-07-22.
+Last test session started 2026-12-10 08:41:12Z (2 hours ago).
+```
+
+The command always prints plain text and exits with code `0` only if the repository is active, so scripts and AI agents can use it to check a setup:
+
+```
+testlens status && echo "TestLens is receiving data"
 ```
 
 ## Output modes
