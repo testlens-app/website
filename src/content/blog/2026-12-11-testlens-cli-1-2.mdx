@@ -1,0 +1,122 @@
+---
+title: "TestLens CLI 1.2.0: Flaky Test Triage"
+description: |
+  TestLens CLI 1.2.0 adds three commands that take you from "which tests are
+  flaky?" to the failure that explains why.
+pubDate: "2026-12-11"
+image: "docs/tui-statistics.png"
+---
+
+In [October we announced the TestLens CLI](/blog/2026/10/09/testlens-cli/):
+run `testlens pr <number>` and you get the failing tests of a pull request,
+their diffs, and their stack traces, right in your terminal. Today we
+published [version 1.2.0](https://github.com/testlens-app/cli/releases/tag/v1.2.0),
+and its headline feature goes beyond single pull requests: a workflow for
+flaky tests that takes you from "which tests are flaky on this branch?" to
+the failure that explains why.
+
+Every developer knows the drill. A build fails, you rerun it, it passes, and
+nobody looks closer because there is always something more urgent. Weeks
+later the same test bites you again. Version 1.2.0 adds three commands for
+exactly this problem: `testlens statistics flakiness`, `testlens flakes <id>`,
+and `testlens test <id>`.
+
+## Rank the flakiest tests
+
+`testlens statistics flakiness` ranks the tests of a branch by flakiness,
+worst first. Flakiness is measured per test, task, and job: the number of
+executions that flipped their outcome after retries, and the share they make
+up. Severity icons classify the share the same way the
+[Test Dashboard](/docs/features/dashboard/) does: 🟡 means at least one
+execution was flaky, 🟠 at least 5%, 🔴 at least 10%. A test that consistently
+fails and never passes does not appear in the ranking, because it is broken,
+not flaky.
+
+import { Image } from "astro:assets";
+import screenshot from "../../assets/docs/tui-statistics.png";
+
+<Image src={screenshot} alt="TestLens CLI in TUI mode: flakiness ranking" />
+
+All three commands report on the last 30 days. The ranking covers the
+repository's default branch unless you pass `--branch` to pick another one.
+`flakes` and `test` cover all branches and can be narrowed with `--branch`,
+`--task`, and `--job`.
+
+## Inspect the flakes
+
+In the TUI, pressing `Enter` on a test in the ranking opens its
+[flakes](/docs/features/cli/#flakes): the builds in which the test flipped
+its outcome after retries, with all executions in retry order. A typical
+flake reads `1. FAILED`, `2. SUCCESSFUL`. The failed entry holds the error
+with an expected-vs-actual diff and a stack trace, and the successful one
+shows that the same code can pass.
+
+How the failures differ between flakes hints at the cause:
+
+- The same error that only occurs in some environments, say under one
+  operating system or Java version, points to a portability or resource
+  problem.
+- Assertions that fail by a small margin, timeouts, and concurrency errors
+  point to timing or ordering problems. Look for state shared between tests.
+- Different errors across builds point to cascading failures, often from
+  test ordering or state leaked by an earlier test.
+
+## Look at the failure history
+
+When the flakes alone do not show enough, `testlens test <id>` prints the
+test's recent failure history, newest first. You usually do not have the ID
+at hand, so `testlens test --query "connects"` finds a test by its name or
+unique ID, for example from a method name seen in a build log.
+
+Comparing the build environments of failed and successful executions often
+reveals why a test is flaky. Version 1.2.0 shows them on every execution:
+operating system, architecture, Java version, and build tool with its
+version.
+
+The full workflow, including how to check whether a test is still flaky
+after a fix, is described in
+[Triaging flaky tests](/docs/features/cli/#triaging-flaky-tests) in the
+[CLI documentation](/docs/features/cli/).
+
+## Also in 1.2.0
+
+- `testlens status` tells you whether TestLens is installed on a repository
+  and receiving test data and, if something is missing, what the next step
+  is. See [Status](/docs/features/cli/#status).
+- `testlens completion -s <shell>` generates a completion script for bash,
+  zsh, and fish. See
+  [Shell completion](/docs/features/cli/#shell-completion).
+- The [CLI repository](https://github.com/testlens-app/cli) now doubles as a
+  Homebrew tap for Apple Silicon Macs and x86_64 Linux:
+  `brew install testlens-app/cli/testlens` after a one-time
+  `brew tap testlens-app/cli https://github.com/testlens-app/cli`. See
+  [Homebrew](/docs/features/cli/#homebrew).
+- The repository ships an agent skill that teaches coding agents such as
+  Claude Code, Codex, and OpenCode how to use the CLI on their own:
+  onboarding a repository, fixing the failing tests of a pull request, and
+  ranking and fixing flaky tests. With GitHub CLI 2.90 or later, install it
+  via `gh skill install testlens-app/cli testlens`.
+
+## Upgrading
+
+Download the new binary from the
+[CLI releases](https://github.com/testlens-app/cli/releases/latest) page
+and replace the old one, or install it via the new Homebrew tap above. If
+you manage your tools with [mise](https://mise.jdx.dev), `mise use -g
+github:testlens-app/cli` works as well; see
+[mise](/docs/features/cli/#mise).
+
+The `pr` command, its options, and the plain-text output for scripts and
+agents did not change in this release, so nothing you have wired up needs
+adjusting.
+
+If you don't use TestLens yet, install the [TestLens App](https://github.com/marketplace/testlens-app)
+and add the [setup action](https://github.com/testlens-app/setup-testlens) to
+your workflows. Or let an agent do it: the agent skill's onboarding workflow
+instructs an agent to carry out the whole setup. It checks that your build
+meets the requirements, adds the setup action to the workflows that run your
+tests, and verifies with `testlens status` that data arrives. The only step
+it leaves to you is installing the app and choosing a plan. Then, finding
+your flakiest tests is only one command away.
+
+Happy testing!
