@@ -27,7 +27,7 @@ const { number, title, description, image, alt, code, href } = Astro.props;
       Read the docs →
     </a>
   </div>
-  <div class="flex-1">
+  <div class="w-full min-w-0 flex-1">
     {image ? (
       <Image src={image} alt={alt} class="rounded-lg drop-shadow-lg" />
     ) : (
