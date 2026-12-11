@@ -21,7 +21,7 @@
 
 @theme {
   --font-sans: "Google Sans Flex Variable", sans-serif;
-  --font-mono: "Google Sans Code Variable", sans-serif;
+  --font-mono: "Google Sans Code Variable", monospace;
   --sl-font: "Google Sans Flex Variable", sans-serif;
   --sl-font-mono: "Google Sans Code Variable", monospace;
   --color-accent-50: var(--color-green-50);

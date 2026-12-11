@@ -1,6 +1,18 @@
 /* Full Tailwind Preflight for non-Starlight pages only. */
 @import "tailwindcss/preflight.css" layer(base);
 
+/* Preflight is compiled without our theme, so it falls back to the system
+   monospace fonts. Outside Starlight, expressive-code gets no code font at all. */
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+#markdown .expressive-code {
+  --ec-codeFontFml: var(--font-mono);
+}
+
 /* Blog pages are light-only, so code fences must not follow the OS color
    scheme. Force the dark EC theme colors (--0) on token spans; the Starlight
    rules otherwise pick dark-on-dark text under prefers-color-scheme: dark. */
