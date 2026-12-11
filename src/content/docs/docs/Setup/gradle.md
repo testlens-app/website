@@ -26,4 +26,4 @@ The action writes a Gradle init script that instruments all `Test` tasks.
 The script is located in the `$GRADLE_USER_HOME/init.d` directory.
 In case your pipeline starts the build inside a container, make sure that `$GRADLE_USER_HOME` is mounted in the container.
 
-To check that TestLens receives test data after the workflow has run, use the [`testlens status`](/docs/features/cli/#checking-the-setup) command.
+To check that TestLens receives test data after the workflow has run, use the [`testlens status`](/docs/features/cli/#status) command.

@@ -6,6 +6,10 @@ sidebar:
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
+import { Image } from "astro:assets";
+import screenshot from "../../../../assets/docs/tui.png";
+import screenshotRanking from "../../../../assets/docs/tui-statistics.png";
+import screenshotFlakes from "../../../../assets/docs/tui-flakes.png";
 
 The [TestLens CLI](https://github.com/testlens-app/cli) gives you access to your test results from the command line.
 Instead of clicking through GitHub Actions logs, you run one command and see which tests failed, where they ran, and why.
@@ -90,7 +94,7 @@ Verify the installation:
 testlens --version
 ```
 
-## Shell completion
+### Shell completion
 
 The CLI can generate a completion script for bash, zsh, and fish.
 
@@ -124,7 +128,55 @@ testlens completion -s fish > ~/.config/fish/completions/testlens.fish
 </TabItem>
 </Tabs>
 
-## Usage
+## Getting started
+
+The CLI needs a GitHub access token and a repository to query.
+Inside a clone with `GITHUB_TOKEN` set, `testlens pr <number>` works without further options.
+
+### Authentication
+
+The CLI authenticates with a GitHub access token that has access to the repository you want to inspect.
+It takes the token from the first of these sources that is set:
+
+1. the `--token` option
+2. the `GITHUB_TOKEN` environment variable
+3. the `GH_TOKEN` environment variable
+
+If you use the [GitHub CLI](https://cli.github.com/), reuse its login, so the token has the same permissions as your account:
+
+```sh
+export GITHUB_TOKEN=$(gh auth token)
+```
+
+When running the CLI in CI or from a script, use a [fine-grained personal access token](https://docs.github.com/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) with read access to the repository.
+
+### Repository
+
+The CLI reads the repository from the GitHub remote `origin` of the current directory.
+Pass `--repo owner/repo` when running it outside a clone or for a different repository.
+
+### Output modes
+
+`testlens` offers two output modes, selected automatically based on whether the command runs in an interactive terminal (a TTY):
+
+- _TUI_ mode is meant for humans and offers a rich, colorful interface with keyboard navigation.
+- _CLI_ mode writes plain text to stdout, so scripts and AI agents can read everything verbatim.
+
+Use `--mode=tui` or `--mode=cli` to override the automatic selection.
+The [`status`](#status) and `completion` commands always print plain text.
+
+The TUI opens a different screen per command.
+Each screen shows a table on top, and most also show a detail area below for inspecting individual executions.
+All screens share the same keyboard navigation:
+
+| Key                  | Action                                             |
+| -------------------- | -------------------------------------------------- |
+| Arrow keys or `hjkl` | Move the selection and scroll                      |
+| `Tab`                | Switch focus between the table and the detail area |
+| `←`/`→` or `h`/`l`   | Switch between executions                          |
+| `Escape` or `q`      | Go back one screen; on the first screen, `q` quits |
+
+## Commands
 
 Running `testlens` without arguments prints the available commands:
 
@@ -143,202 +195,20 @@ Commands:
   completion  Generate a completion script for bash, zsh, or fish
 ```
 
-The `pr` command shows the test results of a pull request.
-By default, TestLens detects the repository from the current working directory, so running `testlens pr <number>` inside a clone is usually all you need.
+All commands except `completion` accept `--repo` and `--token`, and all but `status` and `completion` accept `--mode`, as described in [Getting started](#getting-started).
+The sections below only list the options specific to each command; run `testlens <command> --help` for the full usage.
+
+`statistics flakiness`, `flakes`, and `test` report on the last 30 days.
+Builds of pull requests count toward the branch they target.
+
+### `status`
 
 ```
-Usage: testlens pr [-hV] [--mode=<mode>] [--repo=<repo>] [--sha=<sha>]
-                   [--token=<token>] <number>
-Show the tests of a pull request
-      <number>          Pull request number
-  -h, --help            Show this help message and exit.
-      --mode=<mode>     Output mode: AUTO, TUI, CLI (default: auto, uses the
-                          TUI in an interactive terminal)
-      --repo=<repo>     Repository as owner/repo (defaults to the GitHub remote
-                          'origin' of the current directory)
-      --sha=<sha>       Commit sha to show the tests of (defaults to the head
-                          of the pull request)
-      --token=<token>   GitHub access token (defaults to $GITHUB_TOKEN or
-                          $GH_TOKEN)
-  -V, --version         Print version information and exit.
+testlens status
 ```
-
-The `--repo`, `--sha`, and `--token` options all have sensible defaults: the repository is read from the `origin` remote, the commit is the head of the pull request, and the token is taken from `$GITHUB_TOKEN` or `$GH_TOKEN`.
-Use them explicitly when running TestLens outside a repository clone, for a specific commit, or in an environment without those environment variables.
-
-If you use the [GitHub CLI](https://cli.github.com/), you can create the token from your existing login:
-
-```
-export GITHUB_TOKEN=$(gh auth token)
-```
-
-## Triaging flaky tests
-
-While `pr` covers a single pull request, three commands deal with flaky tests on a branch:
-
-1. Rank: `testlens statistics flakiness` lists the flakiest tests of a branch.
-2. Inspect: `testlens flakes <id>` shows the builds in which one of them flipped its outcome.
-3. Widen: `testlens test <id>` shows a test's full failure history when the flakes alone are thin.
-
-Every output includes the test's internal ID (printed as `test 1`), so the commands chain without a lookup step. Like `pr`, all three detect the repository from the current directory's `origin` remote, read the token from `$GITHUB_TOKEN` or `$GH_TOKEN`, support the `--repo`, `--token`, and `--mode` options, and report on the last 30 days. Builds of pull requests count toward the branch they target.
-
-### `statistics flakiness`
-
-```
-Usage: testlens statistics flakiness [-hV] [--branch=<branch>] [--mode=<mode>]
-                                     [--repo=<repo>] [--token=<token>]
-Show the tests of a branch ranked by flakiness
-      --branch=<branch>   Branch to report on (defaults to the repository's
-                            default branch)
-  -h, --help              Show this help message and exit.
-      --mode=<mode>       Output mode: AUTO, TUI, CLI (default: auto, uses the
-                            TUI in an interactive terminal)
-      --repo=<repo>       Repository as owner/repo (defaults to the GitHub
-                            remote 'origin' of the current directory)
-      --token=<token>     GitHub access token (defaults to $GITHUB_TOKEN or
-                            $GH_TOKEN)
-  -V, --version           Print version information and exit.
-```
-
-By default, the ranking reports on the repository's default branch; pass `--branch` to report on another one. Each entry is one test in one task and job. A test that runs in a matrix, say under two JDKs, appears once per combination, each with its own numbers. Entries are ordered by flakiness, worst first:
-
-```
-$ testlens statistics flakiness
-Flakiness ranking · branch main
-  1. 🔴 NetworkTests > connects()
-      work unit :core:test · job CI / build · flaky 20/200 (10%) · failed 1 · test 1
-
-  2. 🟠 CalculatorTests > divides()
-      work unit :core:test · job CI / build · flaky 12/200 (6%) · failed 0 · test 1704
-
-  3. 🟡 CalculatorTests > adds()
-      work unit :core:test · job CI / build · flaky 4/200 (2%) · failed 2 · test 1703
-```
-
-The severity icon classifies the flaky percentage like the [Test Dashboard](/docs/features/dashboard/): 🟡 means at least one execution was flaky, 🟠 at least 5%, 🔴 at least 10%. The meta line names the task and job that executed the test, the flaky count as `flaky <flipped>/<executions> (<percent>%)`, the failed count, and the test ID for the drill-down commands below.
-
-A test that consistently fails and never passes is absent from the ranking: it ranks flakiness, not breakage. An empty result prints `No flaky or failing tests.` Since flakiness is reported per branch, check each branch separately on projects that maintain several release lines.
-
-### `test`
-
-```
-Usage: testlens test [-hV] [--branch=<branch>] [--job=<job>] [--mode=<mode>]
-                     [--query=<query>] [--repo=<repo>] [--task=<workUnit>]
-                     [--token=<token>] [--unique-id=<uniqueId>] [<id>]
-Show the executions of a test, or search tests by unique ID or name
-      [<id>]              Internal test ID, e.g. from testlens statistics
-                            flakiness
-      --branch=<branch>   Only results on this branch; PR builds count toward
-                            their target branch
-  -h, --help              Show this help message and exit.
-      --job=<job>         Only results of this job, e.g. CI / build
-      --mode=<mode>       Output mode: AUTO, TUI, CLI (default: auto, uses the
-                            TUI in an interactive terminal)
-      --query=<query>     Print tests where the query matches the unique ID or
-                            a display name, case-insensitively
-      --repo=<repo>       Repository as owner/repo (defaults to the GitHub
-                            remote 'origin' of the current directory)
-      --task, --project=<workUnit>
-                          Only results for this task/project
-      --token=<token>     GitHub access token (defaults to $GITHUB_TOKEN or
-                            $GH_TOKEN)
-      --unique-id=<uniqueId>
-                          Print the test that matches the test unique ID exactly
-  -V, --version           Print version information and exit.
-```
-
-`testlens test <id>` prints a test with its unique ID and its recent executions, newest first. Successful runs are omitted: the view is meant for triage, and a flaky test succeeds far more often than it fails.
-
-```
-$ testlens test 1
-NetworkTests > connects() (test 1)
-   [engine:junit-jupiter]/[class:NetworkTests]/[method:connects()]
-   newest first, successful runs are not shown
-    1. FAILED (2026-01-02 03:04:05Z - 03:04:07Z (2s), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
-       CI / build > :core:test · 0123456 @ main
-       Linux 6.8.0-45-generic · amd64 · Java 21.0.5 · gradle 9.9.1
-       - ok
-       + timed out
-       org.opentest4j.AssertionFailedError: expected: <ok> but was: <timed out>
-           at com.example.Network.connect(Network.java:42)
-    2. SUCCESSFUL (2026-01-02 03:04:00Z - 03:04:02Z (2s 150ms), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
-       CI / build > :core:test · 0123456 @ main
-       Linux 6.8.0-45-generic · amd64 · Java 21.0.5 · gradle 9.9.1
-```
-
-Each execution shows its outcome, time range with duration, a link to the job log, the job and task with the commit and branch it ran on, and the build environment. Assertion failures also include the expected-vs-actual diff and the stack trace.
-
-Usually you do not have the ID at hand. To find a test from a method name seen in a build log or a display name in `pr` output, search for it:
-
-```
-$ testlens test --query "connects"
-  1. test 1 NetworkTests > connects()
-      [engine:junit-jupiter]/[class:NetworkTests]/[method:connects()]
-```
-
-`--query` matches the unique ID and all display names case-insensitively; `--unique-id` prints the single test whose unique ID matches exactly. Both print `test <id>` per match.
-
-The `--branch`, `--task` (alias `--project`), and `--job` options filter the executions. Large results print only their first page; narrow them with these filters instead of paging.
-
-### `flakes`
-
-```
-Usage: testlens flakes [-hV] [--branch=<branch>] [--job=<job>] [--mode=<mode>]
-                       [--repo=<repo>] [--task=<workUnit>] [--token=<token>]
-                       <id>
-Show the flaky builds of a test with all their executions
-      <id>                Internal test ID, e.g. from testlens statistics
-                            flakiness
-      --branch=<branch>   Only results on this branch; PR builds count toward
-                            their target branch
-  -h, --help              Show this help message and exit.
-      --job=<job>         Only results of this job, e.g. CI / build
-      --mode=<mode>       Output mode: AUTO, TUI, CLI (default: auto, uses the
-                            TUI in an interactive terminal)
-      --repo=<repo>       Repository as owner/repo (defaults to the GitHub
-                            remote 'origin' of the current directory)
-      --task, --project=<workUnit>
-                          Only results for this task/project
-      --token=<token>     GitHub access token (defaults to $GITHUB_TOKEN or
-                            $GH_TOKEN)
-  -V, --version           Print version information and exit.
-```
-
-A _flake_ is a build in which the test's outcome flipped after retries. The command lists every such build of the last 30 days, newest first, with all executions of the build in retry order. The canonical flake reads `1. FAILED`, `2. SUCCESSFUL`: the failed entry holds the error, and the successful one shows that the same code can pass:
-
-```
-$ testlens flakes 1
-NetworkTests > connects() (test 1)
-   [engine:junit-jupiter]/[class:NetworkTests]/[method:connects()]
-   newest flake first, executions in chronological order
-
-  1. 0123456 @ main · :core:test · CI / build
-     Linux 6.8.0-45-generic · amd64 · Java 21.0.5 · gradle 9.9.1
-      1. FAILED (2026-01-02 03:04:00Z - 03:04:02Z (2s), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
-         - ok
-         + timed out
-         org.opentest4j.AssertionFailedError: expected: <ok> but was: <timed out>
-             at com.example.Network.connect(Network.java:42)
-      2. SUCCESSFUL (2026-01-02 03:04:05Z - 03:04:07Z (2s 150ms), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
-```
-
-Each flake names the commit, branch, task, and job of the build, followed by its build environment. The flip patterns hint at the cause: the same error flipping with the environment points to a portability or resource problem, while near-boundary assertions, timeouts, and concurrency errors point to timing or ordering problems. `--branch`, `--task`, and `--job` filter the flakes like in `test`. An empty result prints `No flakes in the last 30 days.`
-
-## Checking the setup
 
 The `status` command tells you whether TestLens is installed on a repository and receiving test data.
-Run it after [setting up TestLens](/docs/introduction/prerequisites/) to verify that everything works:
-
-```
-Usage: testlens status [-hV] [--repo=<repo>] [--token=<token>]
-Show whether TestLens is installed on a repository and receiving test data
-  -h, --help            Show this help message and exit.
-      --repo=<repo>     Repository as owner/repo (defaults to the GitHub remote
-                          'origin' of the current directory)
-      --token=<token>   GitHub access token (defaults to $GITHUB_TOKEN or
-                          $GH_TOKEN)
-  -V, --version         Print version information and exit.
-```
+Run it after [setting up TestLens](/docs/introduction/prerequisites/) to verify that everything works.
 
 The first line of the output names the repository and its state.
 The lines after it explain the state and, if something is missing, the next step:
@@ -368,111 +238,22 @@ TestLens has been receiving test data since 2026-07-22.
 Last test session started 2026-12-10 08:41:12Z (2 hours ago).
 ```
 
-The command always prints plain text and exits with code `0` only if the repository is active, so scripts and AI agents can use it to check a setup:
+The command exits with code `0` only if the repository is active, so you can use it to check a setup from a script:
 
 ```
 testlens status && echo "TestLens is receiving data"
 ```
 
-## Output modes
+### `pr`
 
-`testlens` offers two output modes: _TUI_ and _CLI_. The mode is selected automatically based on whether the command runs in an interactive terminal (a TTY) or not.
-The TUI mode is meant for humans and offers a rich, colorful interface with keyboard navigation.
-The CLI mode writes plain text to stdout, which makes it easy to consume for scripts or AI agents.
-Use `--mode` to override the automatic selection.
+```
+testlens pr [--sha=<sha>] <number>
+```
 
-### TUI Mode
+The `pr` command shows the test results of a pull request.
+By default, it shows the tests of the head commit of the pull request; pass `--sha` to show those of another commit.
 
-The TUI opens a different screen per command: `pr` shows the tests of a pull request, `statistics flakiness` the flakiness ranking of a branch, and `test` and `flakes` the executions of a single test.
-Each screen shows a table on top, and most also show a detail area below for inspecting individual executions.
-All screens share the same keyboard navigation: the arrow keys (or `hjkl`) move the selection and scroll, `Tab` switches focus between the table and the detail area, and the left and right arrow keys (or `h` and `l`) switch between executions.
-`Escape` and `q` go back one screen, and `q` quits the TUI.
-
-#### Pull request screen
-
-The pull request screen shows the tests of a pull request.
-
-The top row shows the pull request title with its number in parentheses, followed by the HEAD sha the results belong to.
-
-The tests table lists all tests that had failures and aggregates multiple results for the same test.
-For example, if a run failed but a later run for the same commit succeeded, the test is marked as flaky.
-Each row has the following columns:
-
-- _Outcome_: the aggregated result described above
-- _Job_: the GitHub job that executed this test
-- _Project/Task_: the Gradle task path or Maven test goal that executed this test inside the job
-- _Test_: the display name of the test
-
-The main area is a tabbed view with one tab per test execution for that commit.
-If there are multiple executions, the most recent one is selected automatically.
-Each tab contains a header with the test details:
-
-- _Test_: the display name of the test
-- _Where_: the job name and the Gradle task or Maven goal that executed this test
-- _Time_: start and end time of the test execution, with the duration in parentheses
-- _Job_: a link to the job log on GitHub
-
-Below the header, an expected-vs-actual area shows what the test expected next to the actual value, with green and red highlighting the differences.
-Beneath that, the stack trace area shows the full stack trace of the failure that caused this test to fail.
-
-import { Image } from "astro:assets";
-import screenshot from "../../../../assets/docs/tui.png";
-
-<Image
-  src={screenshot}
-  alt="TestLens CLI in TUI mode: tests of a pull request"
-/>
-
-Pressing `/` opens a search bar in the footer of the TUI.
-Typing filters the test table using fuzzy search: all rows that match the query stay visible, ranked so the most relevant match is on top, and the matched characters are shown in bold.
-Pressing `Enter` commits the search and returns to navigation mode.
-Pressing `Escape` closes the search bar and restores the unfiltered table.
-
-#### Flakiness ranking screen
-
-`statistics flakiness` shows the [flakiness ranking](#triaging-flaky-tests) as a table, one row per test and task/job combination, ordered worst first.
-Each row has the following columns:
-
-- _Severity_: the severity of the test's flakiness, classified like on the [Test Dashboard](/docs/features/dashboard/)
-- _Flaky_: the number of executions that flipped their outcome after retries, and the share of executions they make up
-- _Failed_: the number of executions that failed in builds where the test never passed
-- _Test_: the display name of the test
-- _Job_: the GitHub job that executed this test
-- _Project/Task_: the Gradle task path or Maven test goal that executed this test inside the job
-
-Pressing `Enter` opens the flakes of the selected test on top of the ranking; `Escape` and `q` return to the ranking, and `q` quits the TUI from there.
-
-import screenshotRanking from "../../../../assets/docs/tui-statistics.png";
-
-<Image
-  src={screenshotRanking}
-  alt="TestLens CLI in TUI mode: flakiness ranking"
-/>
-
-#### Test and flakes screens
-
-`test <id>` lists the recent executions of a test, newest first, and `flakes <id>` shows the same executions grouped into one row per flaky build.
-Both tables have the columns _Outcome_, _Job_, _Project/Task_, _Branch_, _sha_, and _Start_:
-
-- _Outcome_: on the test screen, the raw outcome of the execution; on the flakes screen, the aggregate of the build's executions, where a test that failed and then passed reads as _FLAKY_
-- _Branch_ and _sha_: the branch the build reported and the abbreviated commit it ran on
-- _Start_: the start time of the execution, or of the flake's first execution
-
-_Job_ and _Project/Task_ are as in the pull request screen.
-Below the table, the detail area shows the executions of the selected row: as tabs on the flakes screen, and as a single execution on the test screen, where the left and right arrow keys step through them.
-Each execution is shown with its time range, where it ran, and its build environment, followed by the same expected-vs-actual and stack trace areas as on the pull request screen.
-
-import screenshotFlakes from "../../../../assets/docs/tui-flakes.png";
-
-<Image
-  src={screenshotFlakes}
-  alt="TestLens CLI in TUI mode: flakes of a test"
-/>
-
-### CLI Mode
-
-CLI mode prints the same information as plain text.
-It is useful for scripts and AI agents, since everything is readable verbatim from stdout:
+In CLI mode, the output looks like this:
 
 ```
 Add fancy feature (#1)
@@ -516,11 +297,240 @@ CI / integration > :app:integrationTest
 ```
 
 The summary at the top gives the pull request title, head commit, number of executed tests, and job completion status.
+If fewer jobs are completed than there are in total, the build is still running and the list can grow.
 Below, tests are grouped by job and task or project.
 Each execution line shows the attempt number, outcome, timing, and a link to the job log, followed by a diff of expected versus actual output and the failure's stack trace.
 Repeated executions of the same test are listed as numbered attempts, so a test that failed twice and then passed reads directly as flaky.
 
-## Agent Skill
+In TUI mode, the top row shows the pull request title with its number in parentheses, followed by the HEAD sha the results belong to.
+
+<Image
+  src={screenshot}
+  alt="TestLens CLI in TUI mode: tests of a pull request"
+/>
+
+The tests table lists all tests that had failures and aggregates multiple results for the same test.
+For example, if a run failed but a later run for the same commit succeeded, the test is marked as flaky.
+Each row has the following columns:
+
+- _Outcome_: the aggregated result described above
+- _Job_: the GitHub job that executed this test
+- _Project/Task_: the Gradle task path or Maven test goal that executed this test inside the job
+- _Test_: the display name of the test
+
+The detail area is a tabbed view with one tab per test execution for that commit.
+If there are multiple executions, the most recent one is selected automatically.
+Each tab contains a header with the test details:
+
+- _Test_: the display name of the test
+- _Where_: the job name and the Gradle task or Maven goal that executed this test
+- _Time_: start and end time of the test execution, with the duration in parentheses
+- _Job_: a link to the job log on GitHub
+
+Below the header, an expected-vs-actual area shows what the test expected next to the actual value, with green and red highlighting the differences.
+Beneath that, the stack trace area shows the full stack trace of the failure that caused this test to fail.
+
+Pressing `/` opens a search bar in the footer of the TUI.
+Typing filters the test table using fuzzy search: all rows that match the query stay visible, ranked so the most relevant match is on top, and the matched characters are shown in bold.
+Pressing `Enter` commits the search and returns to navigation mode.
+Pressing `Escape` closes the search bar and restores the unfiltered table.
+
+### `statistics flakiness`
+
+```
+testlens statistics flakiness [--branch=<branch>]
+```
+
+The `statistics flakiness` command ranks the tests of a branch by flakiness, worst first.
+By default, it reports on the repository's default branch; pass `--branch` to report on another one.
+Since flakiness is reported per branch, check each branch separately on projects that maintain several release lines.
+
+```
+$ testlens statistics flakiness
+Flakiness ranking · branch main
+  1. 🔴 NetworkTests > connects()
+      work unit :core:test · job CI / build · flaky 20/200 (10%) · failed 1 · test 1
+
+  2. 🟠 CalculatorTests > divides()
+      work unit :core:test · job CI / build · flaky 12/200 (6%) · failed 0 · test 1704
+
+  3. 🟡 CalculatorTests > adds()
+      work unit :core:test · job CI / build · flaky 4/200 (2%) · failed 2 · test 1703
+```
+
+Each entry is one test in one task and job.
+A test that runs in a matrix, say under two JDKs, appears once per combination, each with its own numbers:
+
+- _Severity_: the icon classifies the flaky percentage like the [Test Dashboard](/docs/features/dashboard/): 🟡 means at least one execution was flaky, 🟠 at least 5%, 🔴 at least 10%
+- _Work unit_ and _job_: the task and job that executed the test
+- _Flaky_: the number of executions that flipped their outcome after retries, and the share of executions they make up, as `flaky <flipped>/<executions> (<percent>%)`
+- _Failed_: the number of executions that failed in builds where the test never passed
+- _Test_: the internal test ID to pass to [`flakes`](#flakes) and [`test`](#test)
+
+A test that consistently fails and never passes does not appear in the ranking, because it is broken, not flaky.
+An empty result prints `No flaky or failing tests.`
+
+In TUI mode, the ranking is a table with the same information in the columns _Severity_, _Flaky_, _Failed_, _Test_, _Job_, and _Project/Task_.
+Pressing `Enter` opens the [flakes](#flakes) of the selected test on top of the ranking.
+
+<Image
+  src={screenshotRanking}
+  alt="TestLens CLI in TUI mode: flakiness ranking"
+/>
+
+### `flakes`
+
+```
+testlens flakes [--branch=<branch>] [--task=<task>] [--job=<job>] <id>
+```
+
+A _flake_ is a build in which the test's outcome flipped after retries, usually from failed to successful.
+The `flakes` command lists every such build of the test with the given internal ID, newest first, with all executions of the build in retry order.
+The following options filter the flakes:
+
+| Option                | Effect                                      |
+| --------------------- | ------------------------------------------- |
+| `--branch`            | Only results on this branch                 |
+| `--task`, `--project` | Only results for this task/project          |
+| `--job`               | Only results of this job, e.g. `CI / build` |
+
+A typical flake reads `1. FAILED`, `2. SUCCESSFUL`: the failed entry holds the error, and the successful one shows that the same code can pass:
+
+```
+$ testlens flakes 1
+NetworkTests > connects() (test 1)
+   [engine:junit-jupiter]/[class:NetworkTests]/[method:connects()]
+   newest flake first, executions in chronological order
+
+  1. 0123456 @ main · :core:test · CI / build
+     Linux 6.8.0-45-generic · amd64 · Java 21.0.5 · gradle 9.9.1
+      1. FAILED (2026-01-02 03:04:00Z - 03:04:02Z (2s), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
+         - ok
+         + timed out
+         org.opentest4j.AssertionFailedError: expected: <ok> but was: <timed out>
+             at com.example.Network.connect(Network.java:42)
+      2. SUCCESSFUL (2026-01-02 03:04:05Z - 03:04:07Z (2s 150ms), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
+```
+
+Each flake names the commit, branch, task, and job of the build, followed by its build environment.
+How the failures differ between flakes hints at the cause; see [Triaging flaky tests](#triaging-flaky-tests).
+An empty result prints `No flakes in the last 30 days.`
+
+In TUI mode, the table shows one row per flake with the following columns:
+
+- _Outcome_: the aggregate of the build's executions, where a test that failed and then passed reads as _FLAKY_
+- _Job_ and _Project/Task_: as on the [`pr`](#pr) screen
+- _Branch_ and _sha_: the branch the build reported and the abbreviated commit it ran on
+- _Start_: the start time of the flake's first execution
+
+Below the table, the detail area shows the executions of the selected flake as tabs.
+Each execution is shown with its time range, where it ran, and its build environment, followed by the same expected-vs-actual and stack trace areas as on the `pr` screen.
+
+<Image
+  src={screenshotFlakes}
+  alt="TestLens CLI in TUI mode: flakes of a test"
+/>
+
+### `test`
+
+```
+testlens test [--branch=<branch>] [--task=<task>] [--job=<job>] <id>
+testlens test --query=<query>
+testlens test --unique-id=<uniqueId>
+```
+
+`testlens test <id>` prints a test with its unique ID and its recent executions, newest first.
+Successful runs are omitted: the view is meant for triage, and a flaky test succeeds far more often than it fails.
+
+```
+$ testlens test 1
+NetworkTests > connects() (test 1)
+   [engine:junit-jupiter]/[class:NetworkTests]/[method:connects()]
+   newest first, successful runs are not shown
+    1. FAILED (2026-01-02 03:04:05Z - 03:04:07Z (2s), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
+       CI / build > :core:test · 0123456 @ main
+       Linux 6.8.0-45-generic · amd64 · Java 21.0.5 · gradle 9.9.1
+       - ok
+       + timed out
+       org.opentest4j.AssertionFailedError: expected: <ok> but was: <timed out>
+           at com.example.Network.connect(Network.java:42)
+    2. SUCCESSFUL (2026-01-02 03:04:00Z - 03:04:02Z (2s 150ms), see https://github.com/some-org/some-repo/actions/runs/1/job/101)
+       CI / build > :core:test · 0123456 @ main
+       Linux 6.8.0-45-generic · amd64 · Java 21.0.5 · gradle 9.9.1
+```
+
+Each execution shows its outcome, time range with duration, a link to the job log, the job and task with the commit and branch it ran on, and the build environment.
+Assertion failures also include the expected-vs-actual diff and the stack trace.
+
+The executions can be filtered with the same `--branch`, `--task`, and `--job` options as in [`flakes`](#flakes).
+Large results print only their first page; use these filters to narrow them.
+
+Usually you do not have the ID at hand.
+To find a test from a method name seen in a build log or a display name in `pr` output, search for it:
+
+```
+$ testlens test --query "connects"
+  1. test 1 NetworkTests > connects()
+      [engine:junit-jupiter]/[class:NetworkTests]/[method:connects()]
+```
+
+`--query` matches the unique ID and all display names case-insensitively; `--unique-id` prints the single test whose unique ID matches exactly.
+Both print `test <id>` per match.
+
+In TUI mode, the screen looks like the [`flakes`](#flakes) screen, with two differences: the table has one row per execution, so _Outcome_ and _Start_ are those of the execution itself, and the detail area shows a single execution, with the left and right arrow keys stepping through them.
+
+## Workflows
+
+### Fixing the failing tests of a pull request
+
+1. Run [`testlens pr <number>`](#pr) to open the pull request screen.
+   Select a test in the table, or press `/` to search for one, and read its diff and stack trace in the detail area.
+2. Decide for each test whether it is a regression or flaky.
+   A test with the outcome _FAILED_ failed in every execution and is likely a regression that the pull request introduced; fix it like any failing test.
+   A test marked as flaky failed and then passed on the same commit; continue with [Investigating a known flaky test](#investigating-a-known-flaky-test).
+3. Push the fix and wait for CI to run the tests on the new head, for example with `gh pr checks --watch`.
+   Then run the command again; the sha in the top row tells you that the results belong to the new commit.
+
+### Triaging flaky tests
+
+While `pr` covers a single pull request, three commands deal with flaky tests on a branch:
+
+1. Rank: [`testlens statistics flakiness`](#statistics-flakiness) opens the ranking of the flakiest tests of a branch. Start at the 🔴 entries.
+2. Inspect: press `Enter` on a test to open its [flakes](#flakes), the builds in which it flipped its outcome.
+   Step through the flakes and their executions and compare the errors and build environments.
+   How the failures differ between flakes hints at the cause:
+   - The same error that only occurs in some environments (OS, architecture, Java version) points to a portability or resource problem.
+   - Assertions that fail by a small margin, timeouts, and concurrency errors point to timing or ordering problems. Look for state shared between tests.
+   - Different errors across builds point to cascading failures, often from test ordering or state leaked by an earlier test.
+3. Look further: when the flakes alone do not show enough, run [`testlens test <id>`](#test) for the test's full failure history.
+   The title of the flakes screen shows the ID as `test <id>`.
+
+In CLI mode, there is no `Enter` to follow: every output prints the test's ID as `test <id>`, which you pass to `testlens flakes <id>` and `testlens test <id>`.
+
+### Investigating a known flaky test
+
+When you already know which test is flaky, start from the test instead of the ranking.
+A method name seen in a build log or a display name from `pr` output is enough to find it:
+
+```sh
+testlens test --query "<part of the display name or method name>"
+```
+
+This prints `test <id>` for each match.
+Run `testlens flakes <id>` to open the flakes of the test, and continue with steps 2 and 3 of [Triaging flaky tests](#triaging-flaky-tests).
+
+### Checking whether a test is still flaky
+
+After a fix, find the test with [`testlens test --query`](#test) and look at it from three angles:
+
+- [`testlens flakes <id>`](#flakes) reports no flakes if the test was not flaky in the last 30 days. Otherwise, the newest flake shows when it was last flaky.
+- [`testlens statistics flakiness`](#statistics-flakiness) shows the test moving down the ranking or disappearing from it.
+- [`testlens test <id>`](#test) shows when the test last failed at all.
+
+Results refresh periodically, so a fix that just landed may not be visible yet.
+Pass `--branch` to limit the check to the branch you fixed: a test can be flaky on one release line only.
+
+## Agent skill
 
 The CLI repository ships an [agent skill](https://agentskills.io) that teaches coding agents how to use the CLI on their own.
 It covers onboarding a repository into TestLens, fixing the failing tests of a pull request, ranking and fixing flaky tests, and looking up a test's execution history.
@@ -539,8 +549,7 @@ With GitHub CLI 2.90 or later, `gh skill install` does this for a range of agent
 gh skill install testlens-app/cli testlens --agent claude-code --scope user
 ```
 
-With the skill installed, you can hand a [triage workflow](#triaging-flaky-tests) to your coding agent.
-Since CLI mode prints everything an agent needs to stdout, a one-line prompt is enough:
+With the skill installed, you can hand the [triage workflow](#triaging-flaky-tests) to your coding agent with a one-line prompt:
 
 ```
 Rank the flakiest tests of this repository, diagnose the most likely cause of
@@ -613,24 +622,6 @@ The following 1 attestation matched the policy criteria
 ```
 
 The result confirms the archive was built by the `testlens-app/cli` release workflow from the tagged commit. See the [GitHub documentation on artifact attestations](https://docs.github.com/actions/security-for-github-actions/security-hardening-for-github-actions/using-artifact-attestations-to-establish-provenance-for-builds) for details on how attestation verification works.
-
-### Environment variables
-
-| Variable       | Purpose                                             |
-| -------------- | --------------------------------------------------- |
-| `GITHUB_TOKEN` | GitHub access token, used unless `--token` is given |
-| `GH_TOKEN`     | Fallback token, used when `GITHUB_TOKEN` is not set |
-
-### Access token
-
-The token needs access to the repository whose pull request you want to inspect.
-The recommended setup reuses the [GitHub CLI](https://cli.github.com/) login, which scopes the token to your account's existing permissions:
-
-```sh
-export GITHUB_TOKEN=$(gh auth token)
-```
-
-When running the CLI in CI or from a script, use a [fine-grained personal access token](https://docs.github.com/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) with read access to the repository.
 
 ### Resources
 
