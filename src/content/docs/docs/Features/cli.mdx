@@ -128,6 +128,32 @@ testlens completion -s fish > ~/.config/fish/completions/testlens.fish
 </TabItem>
 </Tabs>
 
+### Agent skill
+
+The CLI repository ships an [agent skill](https://agentskills.io) that teaches coding agents how to use the CLI on their own.
+It covers onboarding a repository into TestLens, fixing the failing tests of a pull request, ranking and fixing flaky tests, and looking up a test's execution history.
+The [skill file](https://github.com/testlens-app/cli/blob/main/skills/testlens/SKILL.md) shows everything the agent learns, including the options to always pass and the output format of every command.
+
+To install the skill, copy it into your agent's skills location, for example `~/.claude/skills/testlens/` for Claude Code or `~/.config/opencode/skills/testlens/` for OpenCode:
+
+```sh
+git clone https://github.com/testlens-app/cli
+cp -r cli/skills/testlens ~/.claude/skills/testlens
+```
+
+With GitHub CLI 2.90 or later, `gh skill install` does this for a range of agents, among them Claude Code, Codex, Cursor, Gemini CLI, and OpenCode:
+
+```sh
+gh skill install testlens-app/cli testlens --agent claude-code --scope user
+```
+
+With the skill installed, you can hand the [triage workflow](#triaging-flaky-tests) to your coding agent with a one-line prompt:
+
+```
+Rank the flakiest tests of this repository, diagnose the most likely cause of
+the worst one, and fix it.
+```
+
 ## Getting started
 
 The CLI needs a GitHub access token and a repository to query.
@@ -529,32 +555,6 @@ After a fix, find the test with [`testlens test --query`](#test) and look at it 
 
 Results refresh periodically, so a fix that just landed may not be visible yet.
 Pass `--branch` to limit the check to the branch you fixed: a test can be flaky on one release line only.
-
-## Agent skill
-
-The CLI repository ships an [agent skill](https://agentskills.io) that teaches coding agents how to use the CLI on their own.
-It covers onboarding a repository into TestLens, fixing the failing tests of a pull request, ranking and fixing flaky tests, and looking up a test's execution history.
-The [skill file](https://github.com/testlens-app/cli/blob/main/skills/testlens/SKILL.md) shows everything the agent learns, including the options to always pass and the output format of every command.
-
-To install the skill, copy it into your agent's skills location, for example `~/.claude/skills/testlens/` for Claude Code or `~/.config/opencode/skills/testlens/` for OpenCode:
-
-```sh
-git clone https://github.com/testlens-app/cli
-cp -r cli/skills/testlens ~/.claude/skills/testlens
-```
-
-With GitHub CLI 2.90 or later, `gh skill install` does this for a range of agents, among them Claude Code, Codex, Cursor, Gemini CLI, and OpenCode:
-
-```sh
-gh skill install testlens-app/cli testlens --agent claude-code --scope user
-```
-
-With the skill installed, you can hand the [triage workflow](#triaging-flaky-tests) to your coding agent with a one-line prompt:
-
-```
-Rank the flakiest tests of this repository, diagnose the most likely cause of
-the worst one, and fix it.
-```
 
 ## Appendix
 
