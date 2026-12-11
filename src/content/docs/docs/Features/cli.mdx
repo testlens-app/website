@@ -241,11 +241,14 @@ The lines after it explain the state and, if something is missing, the next step
 
 ```
 $ testlens status
-acme/widgets: awaiting data
+🟡 acme/widgets: awaiting data
 The TestLens app is installed, but no test data has arrived yet.
 Add the testlens-app/setup-testlens action to your test workflows:
 https://testlens.app/docs/introduction/prerequisites/
 ```
+
+In a terminal, the state is colored and preceded by an icon: 🟢 for active, 🟡 for awaiting data, and 🔴 for every other state.
+When the output is piped or redirected, it is plain text without the icon, so the first line is exactly `<owner>/<repo>: <state>`.
 
 | State          | Meaning                                                     | Next step                                                                               |
 | -------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -259,7 +262,7 @@ For an active repository, the output also shows since when TestLens has been rec
 
 ```
 $ testlens status
-acme/widgets: active
+🟢 acme/widgets: active
 TestLens has been receiving test data since 2026-07-22.
 Last test session started 2026-12-10 08:41:12Z (2 hours ago).
 ```
