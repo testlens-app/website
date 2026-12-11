@@ -4,7 +4,7 @@ import { Image } from "astro:assets";
 const { title, description } = Astro.props;
 ---
 
-<section class="mb-12 rounded-xl bg-green-300 pt-6 pr-8 pb-4 pl-8 text-green-900 sm:mb-16 sm:pt-6 sm:pr-4">
+<section class="mb-12 rounded-xl bg-green-300 pt-6 pr-8 pb-4 pl-8 text-green-900 sm:mb-16 sm:pt-6">
   <div class="flex flex-col gap-4 md:flex-row">
     <div class="mb-4 flex-7/12 sm:mt-6 sm:mb-6">
       <h2
@@ -14,12 +14,26 @@ const { title, description } = Astro.props;
         {title}
       </h2>
       <p class="mb-4 text-lg sm:mb-8 sm:text-xl">{description}</p>
-      <InstallButton />
+      <div class="flex flex-wrap gap-3">
+        <InstallButton />
+        <a
+          class="inline-block rounded-xl px-6 py-3 text-lg font-semibold inset-ring-2 inset-ring-green-700 transition hover:bg-green-200"
+          href="/docs"
+        >
+          Read the docs
+        </a>
+      </div>
     </div>
-    <div class="hidden sm:block sm:flex-5/12">
+    <div class="relative hidden sm:block sm:flex-5/12">
       <Image
         src={import("../../assets/hero.png")}
-        alt="TestLens Bot in Action"
+        alt="TestLens pull request comment"
+        class="w-3/4 drop-shadow-lg"
+      />
+      <Image
+        src={import("../../assets/process/04_cli.png")}
+        alt="TestLens CLI"
+        class="relative -mt-[30%] ml-auto w-3/4 rounded-lg drop-shadow-lg lg:absolute lg:right-0 lg:bottom-6 lg:mt-0"
       />
     </div>
   </div>

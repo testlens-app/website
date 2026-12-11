@@ -4,15 +4,17 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
   "../../assets/process/*.png"
 );
 
-function getImage(image: string) {
-  return images["../../assets/process/" + image]();
+function getImage(image?: string) {
+  return image && images["../../assets/process/" + image]();
 }
 
 interface Step {
   title: string;
   description: string;
-  image: string;
-  alt: string;
+  href: string;
+  image?: string;
+  alt?: string;
+  code?: string;
 }
 
 interface Props {
@@ -29,8 +31,10 @@ const { steps } = Astro.props;
       number={index + 1}
       title={step.title}
       description={step.description}
+      href={step.href}
       image={getImage(step.image)}
       alt={step.alt}
+      code={step.code}
     />
   ))}
 </section>

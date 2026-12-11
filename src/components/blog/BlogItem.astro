@@ -25,11 +25,11 @@ const url = `/blog/${blogParams.path}`;
       <p class="text-offset mt-4 line-clamp-2">{blog.data.description}</p>
     </div>
     {blog.data.image && (
-      <div class="mt-4 flex h-50 w-full items-center justify-center overflow-hidden rounded-lg md:w-1/4 lg:mt-1">
+      <div class="mt-4 flex h-50 w-full items-center justify-center md:w-1/4 lg:mt-1">
         <img
           src={blogParams.image}
           alt={blog.data.title}
-          class="max-h-full max-w-full rounded-lg object-contain transition-transform duration-300 md:group-hover:scale-105"
+          class="max-h-full max-w-full rounded-lg object-contain drop-shadow-lg transition-transform duration-300 md:group-hover:scale-105"
         />
       </div>
     )}
