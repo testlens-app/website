@@ -24,3 +24,5 @@ jobs:
 
 The action expects the root parent POM to be present in the root directory of the repository.
 It alters the POM by adding a profile that instruments all executions of the `maven-surefire-plugin` and `maven-failsafe-plugin`.
+
+To check that TestLens receives test data after the workflow has run, use the [`testlens status`](/docs/features/cli/#checking-the-setup) command.
