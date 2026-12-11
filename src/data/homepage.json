@@ -8,7 +8,7 @@
     {
       "title": "Record every test execution",
       "description": "Add the setup-testlens action to your GitHub Actions workflows. TestLens then records every test execution of your Gradle or Maven build, on every branch and pull request.",
-      "code": "steps:\n  - uses: actions/checkout@v6\n  - uses: gradle/actions/setup-gradle@v5\n  - uses: testlens-app/setup-testlens@v1\n  - run: ./gradlew build",
+      "code": "steps:\n  - uses: actions/checkout@v6\n  - uses: gradle/actions/setup-gradle@v5\n  - uses: testlens-app/setup-testlens@v1\n  - run: ./gradlew build # or mvn verify",
       "href": "/docs/introduction/prerequisites"
     },
     {
