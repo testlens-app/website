@@ -37,8 +37,10 @@ import screenshot from "../../assets/docs/tui-statistics.png";
 
 <Image src={screenshot} alt="TestLens CLI in TUI mode: flakiness ranking" />
 
-All three commands report on the last 30 days and can be narrowed with
-`--branch`; `flakes` and `test` additionally accept `--task` and `--job`.
+All three commands report on the last 30 days. The ranking covers the
+repository's default branch unless you pass `--branch` to pick another one.
+`flakes` and `test` cover all branches and can be narrowed with `--branch`,
+`--task`, and `--job`.
 
 ## Inspect the flakes
 
@@ -71,6 +73,10 @@ reveals why a test is flaky. Version 1.2.0 shows them on every execution:
 operating system, architecture, Java version, and build tool with its
 version.
 
+The full workflow, including how to check whether a test is still flaky
+after a fix, is described in
+[Triaging flaky tests](/docs/features/cli/#triaging-flaky-tests) in the
+[CLI documentation](/docs/features/cli/).
 ## Also in 1.2.0
 
 - `testlens status` tells you whether TestLens is installed on a repository
@@ -94,17 +100,14 @@ version.
 
 Download the new binary from the
 [CLI releases](https://github.com/testlens-app/cli/releases/latest) page
-and replace the old one, or use the new Homebrew tap above. If you manage
-your tools with [mise](https://mise.jdx.dev), run `mise use -g
-github:testlens-app/cli` instead. mise installs the CLI straight from the
-GitHub releases, so this path predates 1.2.0 and was only missing from the
-[documentation](/docs/features/cli/#mise) until now. The `pr`
-command, its options, and the plain-text output for scripts and agents did
-not change in this release, so nothing you have wired up needs adjusting.
-The full workflow, including how to check whether a test is still flaky
-after a fix, is described in
-[Triaging flaky tests](/docs/features/cli/#triaging-flaky-tests) in the
-[CLI documentation](/docs/features/cli/).
+and replace the old one, or install it via the new Homebrew tap above. If
+you manage your tools with [mise](https://mise.jdx.dev), `mise use -g
+github:testlens-app/cli` works as well; see
+[mise](/docs/features/cli/#mise).
+
+The `pr` command, its options, and the plain-text output for scripts and
+agents did not change in this release, so nothing you have wired up needs
+adjusting.
 
 If you don't use TestLens yet, install the [TestLens App](https://github.com/marketplace/testlens-app)
 and add the [setup action](https://github.com/testlens-app/setup-testlens) to
