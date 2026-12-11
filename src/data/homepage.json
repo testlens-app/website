@@ -2,38 +2,35 @@
   "title": "TestLens - Tame flaky tests before they disrupt your productivity",
   "hero": {
     "title": "Tame flaky tests before they disrupt your productivity",
-    "description": "TestLens surfaces test failures from your CI pipeline directly in your pull request, allows you to mute unrelated failures, and trigger a rerun with a single click."
+    "description": "TestLens is the missing test data platform for GitHub Actions. It records every test execution in your workflows, detects flaky tests, and puts that data in a Test Dashboard, a CLI, and a live pull request comment."
   },
   "steps": [
     {
-      "title": "Open a pull request",
-      "description": "TestLens starts monitoring your test runs as soon as you open a pull request.",
-      "image": "01_open_pr.png",
-      "alt": "Developer opens pull request"
-    },
-    {
-      "title": "Inspect test failures",
-      "description": "As tests run, TestLens flags flaky and failing tests directly in your pull request comments.",
-      "image": "02_testlens_report.png",
-      "alt": "TestLens analyzing"
+      "title": "Record every test execution",
+      "description": "Add the setup-testlens action to your GitHub Actions workflows. TestLens then records every test execution of your Gradle or Maven build, on every branch and pull request.",
+      "code": "steps:\n  - uses: actions/checkout@v6\n  - uses: gradle/actions/setup-gradle@v5\n  - uses: testlens-app/setup-testlens@v1\n  - run: ./gradlew build",
+      "href": "/docs/introduction/prerequisites"
     },
     {
       "title": "Get an overview of flaky tests",
-      "description": "TestLens creates a Test Dashboard issue in your repository that provides an overview of flaky tests across branches.",
+      "description": "TestLens detects flaky tests across all workflow runs and ranks them in a Test Dashboard issue in your repository.",
       "image": "03_test_dashboard.png",
-      "alt": "Test Dashboard"
+      "alt": "Test Dashboard",
+      "href": "/docs/features/dashboard"
     },
     {
-      "title": "Decide how to proceed",
-      "description": "With a single click, you mute flaky tests and let TestLens rerun tests as needed.",
-      "image": "04_mute.png",
-      "alt": "Developer mutes tests"
+      "title": "Query test data from your terminal",
+      "description": "The TestLens CLI shows failures, flakiness statistics, and the history of any test, for you and your coding agent.",
+      "image": "04_cli.png",
+      "alt": "TestLens CLI",
+      "href": "/docs/features/cli"
     },
     {
-      "title": "Merge the pull request with confidence",
-      "description": "With flaky tests muted and tests passing, the pull request is ready to merge.",
-      "image": "05_success.png",
-      "alt": "Pull request merged"
+      "title": "Act on failures in your pull request",
+      "description": "A live comment shows failing tests with failure details and flakiness scores, and lets you mute tests and rerun only what failed.",
+      "image": "02_testlens_report.png",
+      "alt": "TestLens pull request comment",
+      "href": "/docs/features/pr-comment"
     }
   ]
 }

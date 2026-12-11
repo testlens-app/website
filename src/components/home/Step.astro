@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
-const { number, title, description, image, alt } = Astro.props;
+import { Code } from "astro:components";
+const { number, title, description, image, alt, code, href } = Astro.props;
 ---
 
 <div class="flex flex-col items-center gap-4 sm:gap-8 md:flex-row">
@@ -19,8 +20,23 @@ const { number, title, description, image, alt } = Astro.props;
       </span>
     </h3>
     <p class="text-lg sm:text-xl">{description}</p>
+    <a
+      href={href}
+      class="mt-3 inline-block text-lg font-semibold text-green-700 hover:underline"
+    >
+      Read the docs →
+    </a>
   </div>
-  <div class="-mr-2 flex-1 sm:-mr-5">
-    <Image src={image} alt={alt} />
+  <div class="flex-1">
+    {image ? (
+      <Image src={image} alt={alt} class="rounded-lg drop-shadow-lg" />
+    ) : (
+      <Code
+        code={code}
+        lang="yaml"
+        theme="github-light"
+        class="rounded-lg p-4 text-sm drop-shadow-lg sm:p-6 sm:text-base"
+      />
+    )}
   </div>
 </div>
