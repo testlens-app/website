@@ -14,7 +14,15 @@ const { title, description } = Astro.props;
         {title}
       </h2>
       <p class="mb-4 text-lg sm:mb-8 sm:text-xl">{description}</p>
-      <InstallButton />
+      <div class="flex flex-wrap gap-3">
+        <InstallButton />
+        <a
+          class="inline-block rounded-xl px-6 py-3 text-lg font-semibold inset-ring-2 inset-ring-green-700 transition hover:bg-green-200"
+          href="/docs"
+        >
+          Read the docs
+        </a>
+      </div>
     </div>
     <div class="relative hidden sm:block sm:flex-5/12">
       <Image
