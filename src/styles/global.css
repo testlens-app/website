@@ -48,6 +48,12 @@
   --color-gray-950: var(--color-slate-950);
 }
 
+/* Google Sans Flex has no italic, only a slant axis; ask for it instead of a synthesized skew. */
+em,
+i {
+  font-style: oblique 10deg;
+}
+
 /* Different font for Starlight headings (page title + in-content headings). */
 .sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
 h1#_top {
