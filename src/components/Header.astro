@@ -2,7 +2,9 @@
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import logo from "../assets/logo.svg";
+import logoInverted from "../assets/logo_inverted.svg";
 import InstallButton from "./home/InstallButton.astro";
+import ThemeSelect from "./ThemeSelect.astro";
 
 const menuItems = [
   { name: "Blog", href: "/blog" },
@@ -10,11 +12,16 @@ const menuItems = [
 ];
 ---
 
-<header class="sticky top-0 z-50 bg-white shadow">
+<header class="sticky top-0 z-50 bg-white shadow dark:bg-slate-800">
   <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-2 md:py-4">
     <a href="/" title="TestLens" class="flex w-fit items-center space-x-3">
       <h1>
-        <Image src={logo} alt="TestLens" class="w-40 md:w-60" />
+        <Image src={logo} alt="TestLens" class="w-40 md:w-60 dark:hidden" />
+        <Image
+          src={logoInverted}
+          alt="TestLens"
+          class="hidden w-40 md:w-60 dark:block"
+        />
       </h1>
     </a>
     <nav class="ml-20 hidden flex-col items-center space-x-8 md:block">
@@ -23,11 +30,13 @@ const menuItems = [
           {item.name}
         </a>
       ))}
+      <ThemeSelect name="theme" />
       <InstallButton compact />
     </nav>
 
     <!-- Mobile Menu Button -->
-    <div class="flex-col md:hidden">
+    <div class="flex items-center gap-3 md:hidden">
+      <ThemeSelect name="theme-mobile" />
       <button id="menu-btn" class="focus:outline-none">
         <Icon name="menu" class="size-6" />
       </button>

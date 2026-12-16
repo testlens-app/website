@@ -1,0 +1,52 @@
+---
+import { Icon } from "astro-icon/components";
+
+// Radio groups need a distinct name per instance (desktop nav and mobile menu).
+const { name } = Astro.props;
+---
+
+<!-- Same values and storage key as the Starlight docs' theme select. -->
+<!-- Script first: Astro inlines it here, and as a last child it would break the nav's space-x. -->
+<script>
+  const key = "starlight-theme";
+  const inputs = document.querySelectorAll<HTMLInputElement>(
+    ".theme-switcher input"
+  );
+  const sync = () => {
+    (window as any).applyTheme(); // defined inline in Layout.astro
+    const choice = document.documentElement.dataset.themeChoice;
+    inputs.forEach(input => (input.checked = input.value === choice));
+  };
+  inputs.forEach(input =>
+    input.addEventListener("change", () => {
+      localStorage.setItem(key, input.value === "auto" ? "" : input.value);
+      sync();
+    })
+  );
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
+  sync();
+</script>
+
+<div
+  role="radiogroup"
+  aria-label="Color theme"
+  class="theme-switcher relative inline-flex rounded-full border border-slate-300 p-0.75 align-middle before:absolute before:size-6 before:rounded-full before:bg-green-600 dark:before:bg-green-200 before:transition-transform has-focus-visible:ring-2 has-focus-visible:ring-green-600/50 [[data-theme-choice=dark]_&]:before:translate-x-12 [[data-theme-choice=light]_&]:before:translate-x-6 dark:border-slate-600"
+>
+  {["auto", "light", "dark"].map(value => (
+    <label
+      title={`${value[0].toUpperCase()}${value.slice(1)} theme`}
+      class="relative flex size-6 cursor-pointer items-center justify-center text-slate-500 has-checked:text-white dark:has-checked:text-green-950 dark:text-slate-400"
+    >
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={value === "auto"}
+        autocomplete="off"
+        aria-label={`${value[0].toUpperCase()}${value.slice(1)} theme`}
+        class="absolute inset-0 cursor-pointer opacity-0"
+      />
+      <Icon name={`theme-${value}`} class="size-3.5" />
+    </label>
+  ))}
+</div>

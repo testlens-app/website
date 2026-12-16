@@ -5,7 +5,7 @@ import { title } from "../data/homepage.json";
 
 <Layout pagetitle={title}>
   <div class="flex items-center justify-center">
-    <div class="prose prose-slate w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+    <div class="prose prose-slate dark:prose-invert w-full max-w-md rounded-lg bg-white p-6 dark:bg-slate-800 shadow-lg">
       <h2>Thank you for installing TestLens!</h2>
       <p>
         As a next step, please add the{" "}
@@ -40,7 +40,7 @@ import { title } from "../data/homepage.json";
             type="text"
             name="name"
             required
-            class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 shadow-sm focus:border-green-300 focus:ring focus:outline-none"
+            class="mt-1 block w-full rounded-md border border-slate-300 px-3 dark:border-slate-600 py-2 shadow-sm focus:border-green-300 focus:ring focus:outline-none"
             placeholder="Contact name"
           />
         </label>
@@ -50,14 +50,14 @@ import { title } from "../data/homepage.json";
             type="email"
             name="email"
             required
-            class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 shadow-sm focus:border-green-300 focus:ring focus:outline-none"
+            class="mt-1 block w-full rounded-md border border-slate-300 px-3 dark:border-slate-600 py-2 shadow-sm focus:border-green-300 focus:ring focus:outline-none"
             placeholder="name@example.com"
           />
         </label>
         <div class="mt-6 flex justify-end gap-2">
           <button
             type="submit"
-            class="cursor-pointer rounded bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700"
+            class="cursor-pointer rounded bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 dark:bg-green-200 dark:text-green-950 dark:hover:bg-green-300"
           >
             Submit
           </button>
