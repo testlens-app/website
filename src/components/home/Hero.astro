@@ -4,7 +4,7 @@ import { Image } from "astro:assets";
 const { title, description } = Astro.props;
 ---
 
-<section class="mb-12 rounded-xl bg-green-300 pt-6 pr-8 pb-4 pl-8 text-green-900 sm:mb-16 sm:pt-6">
+<section class="mb-12 rounded-xl bg-green-300 pt-6 pr-8 pb-4 pl-8 text-green-900 dark:bg-green-950 dark:text-green-200 sm:mb-16 sm:pt-6">
   <div class="flex flex-col gap-4 md:flex-row">
     <div class="mb-4 flex-7/12 sm:mt-6 sm:mb-6">
       <h2
@@ -17,7 +17,7 @@ const { title, description } = Astro.props;
       <div class="flex flex-wrap gap-3">
         <InstallButton />
         <a
-          class="inline-block rounded-xl px-6 py-3 text-lg font-semibold inset-ring-2 inset-ring-green-700 transition hover:bg-green-200"
+          class="inline-block rounded-xl px-6 py-3 text-lg font-semibold inset-ring-2 inset-ring-green-700 dark:inset-ring-green-200 transition hover:bg-green-200 dark:hover:bg-green-900"
           href="/docs"
         >
           <span class="sm:hidden">Docs</span>
@@ -29,7 +29,12 @@ const { title, description } = Astro.props;
       <Image
         src={import("../../assets/hero.png")}
         alt="TestLens pull request comment"
-        class="w-3/4 drop-shadow-lg"
+        class="w-3/4 drop-shadow-lg dark:hidden"
+      />
+      <Image
+        src={import("../../assets/hero-dark.png")}
+        alt="TestLens pull request comment"
+        class="hidden w-3/4 drop-shadow-lg dark:block"
       />
       <Image
         src={import("../../assets/process/04_cli.png")}

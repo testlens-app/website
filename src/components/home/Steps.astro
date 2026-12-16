@@ -5,7 +5,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 function getImage(image?: string) {
-  return image && images["../../assets/process/" + image]();
+  return image && images["../../assets/process/" + image]?.();
 }
 
 interface Step {
@@ -33,6 +33,7 @@ const { steps } = Astro.props;
       description={step.description}
       href={step.href}
       image={getImage(step.image)}
+      darkImage={getImage(step.image?.replace(".png", "-dark.png"))}
       alt={step.alt}
       code={step.code}
     />
