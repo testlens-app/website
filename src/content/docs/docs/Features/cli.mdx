@@ -184,7 +184,8 @@ When running the CLI in CI or from a script, use a [fine-grained personal access
 
 ### Repository
 
-The CLI reads the repository from the GitHub remote `origin` of the current directory.
+The CLI reads the repository from the Git remote of the current directory when the clone has exactly one.
+In a clone with several remotes, such as a fork with an `upstream` remote, it uses the default repository of the [GitHub CLI](https://cli.github.com/), which you set with `gh repo set-default`.
 Pass `--repo owner/repo` when running it outside a clone or for a different repository.
 
 ### Output modes
