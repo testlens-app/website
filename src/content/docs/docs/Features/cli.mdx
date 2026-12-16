@@ -141,10 +141,16 @@ git clone https://github.com/testlens-app/cli
 cp -r cli/skills/testlens ~/.claude/skills/testlens
 ```
 
-With GitHub CLI 2.90 or later, `gh skill install` does this for a range of agents, among them Claude Code, Codex, Cursor, Gemini CLI, and OpenCode:
+Using the [GitHub CLI](https://cli.github.com/manual/gh_skill_install):
 
 ```sh
-gh skill install testlens-app/cli testlens --agent claude-code --scope user
+gh skill install testlens-app/cli testlens
+```
+
+Using the [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add testlens-app/cli --skill testlens
 ```
 
 With the skill installed, you can hand the [triage workflow](#triaging-flaky-tests) to your coding agent with a one-line prompt:
